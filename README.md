@@ -8,7 +8,7 @@ It registers under the plugin id `code-wiki`, so its tools appear as `code-wiki_
 
 It encodes a two-wiki model:
 
-- **Project (worker) wiki** — `<project>/.wiki/`, holds durable *codebase* knowledge (gotchas, decisions, glossary). Written by that project's workers. In-tree (committed, reviewed/merged like code) or out-of-tree (untracked in the main checkout, symlinked into each worktree), chosen with the user when the wiki is scaffolded.
+- **Project (worker) wiki** — `<project>/.wiki/`, holds durable *codebase* knowledge (gotchas, decisions, glossary). Written by that project's workers. In-tree (committed, reviewed/merged like code) or out-of-tree (untracked in the main checkout, linked into each worktree), chosen with the user when the wiki is scaffolded.
 - **Orchestrator wiki** — `.conduct/wiki/`, machine-local and gitignored, holds the *conductor's* knowledge in three scopes, each with its own `index.md`: `global/` (cross-project orchestration/host/worker lessons), `workspaces/<name>/` (facts true of every project in a workspace), and `projects/<name>/` (conducting-only knowledge per project — how to drive it, not the codebase). Conductor-written.
 
 It ships two conventions, one scaffold, one MCP tool and one browser page:

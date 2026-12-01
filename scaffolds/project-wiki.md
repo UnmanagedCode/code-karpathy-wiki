@@ -7,7 +7,7 @@ Set up this project's `.wiki/`: durable codebase knowledge a reader can't quickl
 Ask the user with `AskUserQuestion`; don't choose for them. Put the tradeoff in the options:
 
 - **In-tree (Recommended)** — `.wiki/` is committed: reviewed and merged like code, and present in every worktree. A wiki edit lands in the same diff as the change that taught it.
-- **Out-of-tree** — `.wiki/` is untracked, excluded through `.git/info/exclude`, and lives in the main checkout. Every worktree sees that one live copy through a symlink. The repo carries no wiki, and an edit made in a worktree lands in that live copy immediately, never reviewed in a diff.
+- **Out-of-tree** — `.wiki/` is untracked, excluded through `.git/info/exclude`, and lives in the main checkout. Every worktree sees that one live copy through a link. The repo carries no wiki, and an edit made in a worktree lands in that live copy immediately, never reviewed in a diff.
 
 ## 2a. In-tree
 
@@ -15,36 +15,14 @@ Create `.wiki/` in your checkout, seed it (step 3) and commit it.
 
 ## 2b. Out-of-tree
 
-The main checkout is the first path `git worktree list` prints.
+The main checkout is the first path `git worktree list` prints. The `code-conductor:worktree-hooks` skill's samples do the linking: invoke the skill and use them as written.
 
-1. Add `/.wiki` to the exclude file `git rev-parse --git-path info/exclude` names, unless it is already there. Every worktree shares that one file. The entry has no trailing slash, so it matches a worktree's symlink as well as the main checkout's directory.
+1. Add `/.wiki` to the exclude file `git rev-parse --git-path info/exclude` names, unless it is already there. It is the entry the skill's `create-link-from-parent` sample writes, needed now because that sample first runs at the next worktree creation.
 2. Create `<main checkout>/.wiki/` as a real directory and seed it (step 3). Never `git add` it.
-3. In your checkout, create `.code-conductor/post-worktree-create.sh` — or, if it exists, append to it; never overwrite it — with the block below, placed where an early `exit` can't skip it. cc runs the hook in each new worktree with `CC_WORKTREE_PATH` set to the worktree and `CC_PARENT_PATH` to the main checkout. The block adds the exclude entry once and links `${CC_PARENT_PATH}/.wiki` into the worktree, unless a `.wiki` is already there.
-4. Commit the hook. cc reads it from the main checkout's working tree when it creates a worktree, tracked or not (it reports the hook's `source` as `in-tree`), so a hook written in a worktree takes effect once merged.
-5. The hook runs only when a worktree is created: a worktree that existed before `.wiki` did, yours included, has no link. Make one where needed with `ln -s <main checkout>/.wiki .wiki` at the worktree root.
-
-```bash
-# Project wiki (out-of-tree): exclude it, then link the main checkout's copy.
-# --git-path finds the exclude file every worktree shares; '/.wiki' has no
-# trailing slash so it also matches the symlink.
-(
-    cd "${CC_WORKTREE_PATH:?CC_WORKTREE_PATH is unset}" || exit 1
-    WIKI_EXCLUDE="$(git rev-parse --git-path info/exclude)"
-    if ! grep -qxF '/.wiki' "$WIKI_EXCLUDE" 2>/dev/null; then
-        mkdir -p "$(dirname "$WIKI_EXCLUDE")"
-        if [ -s "$WIKI_EXCLUDE" ] && [ -n "$(tail -c1 "$WIKI_EXCLUDE")" ]; then echo >> "$WIKI_EXCLUDE"; fi
-        echo '/.wiki' >> "$WIKI_EXCLUDE"
-    fi
-    WIKI_PARENT="${CC_PARENT_PATH:?CC_PARENT_PATH is unset}/.wiki"
-    if [ ! -e .wiki ] && [ ! -L .wiki ]; then
-        if [ -d "$WIKI_PARENT" ]; then
-            ln -s "$WIKI_PARENT" .wiki
-        else
-            echo "[post-worktree-create] WARNING: ${WIKI_PARENT} not found; no .wiki symlink." >&2
-        fi
-    fi
-)
-```
+3. In your checkout, add the skill's `create-link-from-parent` sample ("Create: link other untracked or ignored files") to `.code-conductor/post-worktree-create.sh` with `LINKS=".wiki"`. If the hook already holds that sample, add `.wiki` to its `LINKS` instead.
+4. Add the skill's `delete-unlink-links` sample ("Delete: detach links before removal") to `.code-conductor/pre-worktree-delete.sh`. It is required on Windows, where the link is a junction and a worktree delete would otherwise wipe the main checkout's wiki. Install it on every platform, because the committed create hook runs on any clone.
+5. For both hooks: create the file, or append to it if it exists, and never overwrite it. Place the sample where an earlier `exit` can't skip it, with the cwd at the worktree root. Commit both hooks together. A hook written in a worktree takes effect once merged.
+6. The create hook runs only when a worktree is created, so an existing worktree has no link. Your own needs none. Where one is needed, run the create hook by hand from that worktree (argv in the skill's "How it runs"); on Windows, only after both hooks are in the main checkout.
 
 ## 3. Seed
 

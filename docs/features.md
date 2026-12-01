@@ -7,15 +7,16 @@
 | | In-tree | Out-of-tree |
 |---|---|---|
 | Where | `.wiki/`, committed | `.wiki/` in the main checkout, untracked; `/.wiki` in the file `git rev-parse --git-path info/exclude` names |
-| A worktree sees it | as tracked files on its branch | through a `.wiki` symlink to the main checkout's copy, made by `.code-conductor/post-worktree-create.sh` |
-| A worker's edit | in the same diff as the change that taught it | from a worktree: written through the symlink into the main checkout's live copy at once, never in a diff; the hand-off lists the changed pages |
+| A worktree sees it | as tracked files on its branch | through a `.wiki` link (symlink; junction on Windows) to the main checkout's copy, made by `.code-conductor/post-worktree-create.sh` |
+| A worker's edit | in the same diff as the change that taught it | from a worktree: written through the link into the main checkout's live copy at once, never in a diff; the hand-off lists the changed pages |
 
 The convention is split at a `<!-- cc:skill … -->` marker. The inline rules (read path, where an edit goes) load into every worker's system prompt. The skill `cc-project-code-wiki:project-wiki` (page and index rules) loads on demand, gated like the inline text. `conventions/project-wiki.md` is the only home of those rules.
 
 Out-of-tree hook:
-- cc runs `<main checkout>/.code-conductor/post-worktree-create.sh` from the working tree, tracked or not, and reports its `source` as `in-tree`. It runs with cwd in the new worktree, `CC_WORKTREE_PATH` set to the new worktree and `CC_PARENT_PATH` set to the main checkout. The scaffold appends to an existing hook, never overwrites it, and commits it; written from a worktree, it acts once merged.
-- The scaffold's block adds `/.wiki` to the shared exclude file once, then symlinks `${CC_PARENT_PATH}/.wiki` to `.wiki` unless one exists. With no parent `.wiki` it warns and skips.
-- The hook runs only at worktree creation. A worktree created before `.wiki` existed has no symlink until one is made by hand.
+- The scaffold installs the `code-conductor:worktree-hooks` skill's `create-link-from-parent` sample (with `LINKS=".wiki"`) as `post-worktree-create.sh`, and its `delete-unlink-links` sample as `pre-worktree-delete.sh`. It appends to existing hooks, never overwrites them, and commits them; written from a worktree, they act once merged.
+- The link behaviour (symlink vs junction, exclude entry, the record, idempotence, a missing source) is the skill's. See its samples.
+- The delete hook is required on Windows, where `git worktree remove` follows a junction. The scaffold installs it on every platform.
+- The hook runs only at worktree creation. An existing worktree is linked by running the create hook by hand; on Windows, only once both hooks are in the main checkout.
 
 ## The three-scope orchestrator wiki
 
