@@ -28,7 +28,9 @@
   },
   "frontend": {
     "path": "/",
-    "navLabel": "Code Wiki"
+    "navLabel": "Wiki",
+    "category": "Review & knowledge",
+    "icon": "book-open"
   },
   "mcp": {
     "endpoint": "/api/mcp",

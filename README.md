@@ -41,7 +41,7 @@ npm run dev       # Vite dev server for the UI, API proxied to :7200 (PLUGIN_BAC
 curl localhost:7200/api/health
 ```
 
-Standalone, open `http://localhost:7200/` for the browser page (orchestrator wiki only: project wikis need `CONDUCTOR_URL`). Until `npm install` has built the UI, `/` answers `503 UI not built — run npm install`; the API and MCP endpoints work without it. Under the conductor it is the **Code Wiki** entry in the app switcher, served at `/plugins/code-wiki/`.
+Standalone, open `http://localhost:7200/` for the browser page (orchestrator wiki only: project wikis need `CONDUCTOR_URL`). Until `npm install` has built the UI, `/` answers `503 UI not built — run npm install`; the API and MCP endpoints work without it. Under the conductor it is the **Wiki** entry in the app switcher (Review & knowledge group), served at `/plugins/code-wiki/`.
 
 Under the conductor the backend is supervised: `$PORT`, `PROJECTS_ROOT` and `CONDUCTOR_URL` are injected at spawn.
 
@@ -86,7 +86,7 @@ code-karpathy-wiki/
 └── tests/                      # node:test via tests/run.mjs
 ```
 
-`conductor.plugin.json` fields: `id`, `name`, `version`, `pluginApi` at the top level; `conventions[]` as `{ slug, name, description, file, scope }` with `scope` one of `project`/`conductor`, each entry optionally carrying a nested `scaffold: { file }`; `backend` as `{ start, healthPath }`; `mcp` as `{ endpoint, tools[] }`; `frontend` as `{ path, navLabel }` (only those keys; it requires `backend`). All `file` paths are relative `.md` paths and must exist, and `version` must match `package.json`.
+`conductor.plugin.json` fields: `id`, `name`, `version`, `pluginApi` at the top level; `conventions[]` as `{ slug, name, description, file, scope }` with `scope` one of `project`/`conductor`, each entry optionally carrying a nested `scaffold: { file }`; `backend` as `{ start, healthPath }`; `mcp` as `{ endpoint, tools[] }`; `frontend` as `{ path, navLabel, category?, icon? }` (only those keys; it requires `backend`). All `file` paths are relative `.md` paths and must exist, and `version` must match `package.json`.
 
 ## Key defaults
 
