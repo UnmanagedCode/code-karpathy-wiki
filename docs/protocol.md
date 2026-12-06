@@ -9,7 +9,7 @@
 | `GET`/`HEAD` | `/api/sources`, `/api/tree`, `/api/page`, `/api/lint`, `/api/search` | the browser API — see [Browser API](#browser-api) |
 | `GET`/`HEAD` | `/`, `/index.html`, `/theme-init.js`, `/assets/<name>.(js\|css)` | the built browser page, from `frontend/dist` — see [Static assets](#static-assets) |
 
-Manifest: `backend {start:"node server.js", healthPath:"/api/health"}`, `mcp {endpoint:"/api/mcp"}`, `frontend {path:"/", navLabel:"Code Wiki"}`. `mcp` and `frontend` each require `backend`. `frontend` accepts only `path` (must start with `/`) and `navLabel` (non-empty); any other key marks the plugin `invalid`.
+Manifest: `backend {start:"node server.js", healthPath:"/api/health"}`, `mcp {endpoint:"/api/mcp"}`, `frontend {path:"/", navLabel:"Wiki", category:"Review & knowledge", icon:"book-open"}`. `mcp` and `frontend` each require `backend`. `frontend` accepts only `path` (must start with `/`), `navLabel` (non-empty), and the optional `category` (free-form string, groups the entry in the Apps menu) and `icon` (a built-in icon name); any other key marks the plugin `invalid`.
 
 The MCP wire contract below covers `/api/mcp` only. The browser routes have their own error shape.
 

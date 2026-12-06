@@ -56,7 +56,7 @@ Read-only by design: there is no write tool. Pages are written by the conductor 
 
 ## Wiki browser (page)
 
-A read-only page for the human, opened from the **Code Wiki** entry in the conductor's app switcher (`frontend.navLabel`). Standalone it is served at `http://localhost:7200/`. Nothing in it writes: the backend has no write route, and every non-GET/HEAD request to a browser path is `405`.
+A read-only page for the human, opened from the **Wiki** entry in the conductor's app switcher (`frontend.navLabel`, under the `frontend.category` group). Standalone it is served at `http://localhost:7200/`. Nothing in it writes: the backend has no write route, and every non-GET/HEAD request to a browser path is `405`.
 
 Embedded, the page uses the conductor's palette and fonts and follows its light/dark setting live (the sidebar toggle, or the OS while the conductor's theme is "system"). Standalone, it follows the OS setting, also live. It has no theme control of its own.
 
